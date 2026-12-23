@@ -1,0 +1,16 @@
+{
+  "id": "fred-api-nokey",
+  "claim": "The FRED API returns CPIAUCSL observations",
+  "url": "https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&file_type=json",
+  "check": "field",
+  "expect": "observations",
+  "checked_at": "2026-12-23T17:27:47Z",
+  "status": 400,
+  "final_url": "https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&file_type=json",
+  "content_type": "application/json",
+  "bytes": 162,
+  "sha256": "da3c632f9a98b4c8f641de2b0763d513b4642316fe56d52d883002e011a892ff",
+  "verdict": "CANNOT CHECK",
+  "reason": "HTTP 400: the source wants a key or a login",
+  "excerpt": "{\"error_code\":400,\"error_message\":\"Bad Request. Variable api_key is not set. Read https:\\/\\/fred.stlouisfed.org\\/docs\\/api\\/api_key.html for more information.\"}"
+}

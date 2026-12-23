@@ -1,0 +1,16 @@
+{
+  "id": "govuk-holidays",
+  "claim": "GOV.UK bank holidays JSON has england-and-wales.events",
+  "url": "https://www.gov.uk/bank-holidays.json",
+  "check": "field",
+  "expect": "england-and-wales.events",
+  "checked_at": "2026-12-23T17:27:48Z",
+  "status": 200,
+  "final_url": "https://www.gov.uk/bank-holidays.json",
+  "content_type": "application/json",
+  "bytes": 20070,
+  "sha256": "d699abfad684b428392302cd9f3fd32f3550ff11ede9e6870954e5ea9046dd2c",
+  "verdict": "PASS",
+  "reason": "key is there",
+  "excerpt": "england-and-wales.events = [{\"title\": \"New Year’s Day\", \"date\": \"2021-01-01\", \"notes\": \"\", \"bunting\": true}, {\"title\": \"Good Friday\", \"date\": \"2021-04-02\", \"notes\": \"\", \"bunting\": false},"
+}

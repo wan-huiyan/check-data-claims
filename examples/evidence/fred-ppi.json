@@ -1,0 +1,16 @@
+{
+  "id": "fred-ppi",
+  "claim": "FRED GBRPRCNTO01IXOBSAM is UK PPI non-food",
+  "url": "fred:GBRPRCNTO01IXOBSAM",
+  "check": "title",
+  "expect": "Producer Price",
+  "checked_at": "2026-12-23T17:27:46Z",
+  "status": 200,
+  "final_url": "https://fred.stlouisfed.org/series/GBRPRCNTO01IXOBSAM",
+  "content_type": "text/html",
+  "bytes": 76628,
+  "sha256": "bcf5694b87fff21e45c3197794a9f54c98d7bb152621694204bd9c785a2f6bf5",
+  "verdict": "FAIL",
+  "reason": "title does not contain 'Producer Price'",
+  "excerpt": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Construction for United Kingdom (GBRPRCNTO01IXOBSAM) | FRED | St. Louis Fed"
+}

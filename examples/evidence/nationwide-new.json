@@ -1,0 +1,16 @@
+{
+  "id": "nationwide-new",
+  "claim": "The Nationwide house price index is at /house-price-index",
+  "url": "https://www.nationwide.co.uk/house-price-index",
+  "check": "page",
+  "expect": "",
+  "checked_at": "2026-12-23T17:27:49Z",
+  "status": 200,
+  "final_url": "https://www.nationwide.co.uk/house-price-index",
+  "content_type": "text/html",
+  "bytes": 462032,
+  "sha256": "dc6329a861470c04d8f0aad88bb633c136d7257327f13964dde7f729268a7e0d",
+  "verdict": "PASS",
+  "reason": "HTTP 200",
+  "excerpt": "House price index | Nationwide"
+}

@@ -1,0 +1,16 @@
+id,claim,url,check,expect
+ons-beta,The ONS Beta API serves series EAFU,https://api.beta.ons.gov.uk/v1/timeseries/EAFU/data,field,months
+ons-web,The ONS website serves series EAFU as JSON,https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data,value,description.cdid=EAFU
+ons-eafu-volume,ONS EAFU is a clothing and footwear volume series,https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data,title,(vol
+ons-eafp,ONS has a retail series EAFP,https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafp/drsi/data,field,months
+fred-ppi,FRED GBRPRCNTO01IXOBSAM is UK PPI non-food,fred:GBRPRCNTO01IXOBSAM,title,Producer Price
+fred-construction,FRED GBRPRCNTO01IXOBSAM is UK construction production,fred:GBRPRCNTO01IXOBSAM,title,Construction
+fred-cpi,FRED CPIAUCSL downloads as CSV without a key,fred:CPIAUCSL,field,CPIAUCSL
+fred-api-nokey,The FRED API returns CPIAUCSL observations,https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&file_type=json,field,observations
+meteo-windgusts,Open-Meteo archive accepts windgusts_10m_max,"https://archive-api.open-meteo.com/v1/archive?latitude=51.5&longitude=-0.12&start_date=2026-01-01&end_date=2026-01-02&daily=windgusts_10m_max&timezone=UTC",field,daily.windgusts_10m_max
+meteo-wind-gusts,Open-Meteo archive also accepts wind_gusts_10m_max,"https://archive-api.open-meteo.com/v1/archive?latitude=51.5&longitude=-0.12&start_date=2026-01-01&end_date=2026-01-02&daily=wind_gusts_10m_max&timezone=UTC",field,daily.wind_gusts_10m_max
+meteo-planted,Open-Meteo archive accepts wind_gust_max_10m (planted wrong on purpose),"https://archive-api.open-meteo.com/v1/archive?latitude=51.5&longitude=-0.12&start_date=2026-01-01&end_date=2026-01-02&daily=wind_gust_max_10m&timezone=UTC",field,daily.wind_gust_max_10m
+govuk-holidays,GOV.UK bank holidays JSON has england-and-wales.events,https://www.gov.uk/bank-holidays.json,field,england-and-wales.events
+nationwide-old,The Nationwide house price index is at /about/house-price-index,https://www.nationwide.co.uk/about/house-price-index,page,
+nationwide-new,The Nationwide house price index is at /house-price-index,https://www.nationwide.co.uk/house-price-index,page,
+desnz-fuel,DESNZ weekly fuel prices are at the oil-and-petroleum-products page,https://www.gov.uk/government/statistical-data-sets/oil-and-petroleum-products-weekly-statistics,page,

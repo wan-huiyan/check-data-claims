@@ -1,0 +1,16 @@
+{
+  "id": "desnz-fuel",
+  "claim": "DESNZ weekly fuel prices are at the oil-and-petroleum-products page",
+  "url": "https://www.gov.uk/government/statistical-data-sets/oil-and-petroleum-products-weekly-statistics",
+  "check": "page",
+  "expect": "",
+  "checked_at": "2026-12-23T17:27:50Z",
+  "status": 200,
+  "final_url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+  "content_type": "text/html",
+  "bytes": 169491,
+  "sha256": "b302bd7a83f74e967ebaf18bc869e76db2fafb8c01a75a1b5ff1851475fe8abe",
+  "verdict": "PASS",
+  "reason": "HTTP 200; redirected, update the address",
+  "excerpt": "Weekly road fuel prices - GOV.UK"
+}
