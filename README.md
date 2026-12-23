@@ -1,123 +1,79 @@
 # External Data Scout
 
-[![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/external-data-scout)](https://github.com/wan-huiyan/external-data-scout/releases)
-[![license](https://img.shields.io/github/license/wan-huiyan/external-data-scout)](LICENSE)
-[![last commit](https://img.shields.io/github/last-commit/wan-huiyan/external-data-scout)](https://github.com/wan-huiyan/external-data-scout/commits)
-[![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code)
+[![license](https://img.shields.io/github/license/wan-huiyan/external-data-scout)](LICENSE) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code)
 
-Scout, document, and verify external data sources. Produces comprehensive HTML reports with field-level schemas, API response structures, copy-paste code snippets, and freshness rankings.
+AI invents convincing series IDs and API fields. This Claude Code skill checks each
+one against the live source before you build on it: **pass, fail or cannot check**,
+with what the source returned saved to disk. For data scientists and analysts
+scoping outside data.
 
-## Quick Start
+## The check
 
-```
-You: "Find external data sources we can use to enrich our UK retail model"
+15 claims about public sources, run live on 2026-12-23: 8 passed, 6 failed, 1
+could not be checked. The claims are mostly ones this skill's earlier notes made
+from memory or from an April 2026 check, plus some wrong versions of them; one is
+planted and says so. The sample was picked to include known mistakes, so the
+ratio says nothing about how often AI is wrong.
 
-Claude: [launches 5-phase workflow]
-  Phase 1: Brainstorm — agrees scope and source list with you
-  Phase 2: Research — parallel agents deep-dive each source
-  Phase 3: Build — assembles an HTML report with source cards
-  Phase 4: Verify — curl-tests every endpoint, checks field names
-  Phase 5: Correct — fixes errors, marks unverifiable claims
-```
+| Claimed | Result | What the live source returned |
+|---|---|---|
+| ONS series `EAFU` is a clothing and footwear **volume** series | FAIL | `textiles, clothing & footwear (val nsa)`: it is value. This skill's own notes had it wrong |
+| ONS has a retail series `EAFP` | FAIL | 404, no such series |
+| FRED `GBRPRCNTO01IXOBSAM` is UK PPI non-food | FAIL | the series is construction production |
+| The ONS Beta API serves `EAFU` | FAIL | 404, `No API is defined` |
+| Nationwide's index is at `/about/house-price-index` | FAIL | 404. `/house-price-index` passes |
+| Open-Meteo accepts `wind_gust_max_10m` (planted) | FAIL | 400, invalid value |
+| FRED's API returns `CPIAUCSL` observations | CANNOT CHECK | it wants an API key |
+| FRED `CPIAUCSL` downloads as CSV without a key | PASS | column is there |
+| DESNZ fuel prices are at the oil-and-petroleum page | PASS | redirected: update the address |
 
-## Installation
+All 15 rows: [examples/evidence/results.md](examples/evidence/results.md). Claims
+file: [examples/public-claims.csv](examples/public-claims.csv). One file of evidence
+per claim is in [examples/evidence/](examples/evidence/).
 
-**Claude Code (plugin install — recommended):**
 ```bash
-# Add the marketplace, then install the plugin
-claude plugin marketplace add wan-huiyan/external-data-scout
-claude plugin install external-data-scout@wan-huiyan-external-data-scout
+python3 plugins/external-data-scout/scripts/check_sources.py examples/public-claims.csv --out evidence/
 ```
 
-**Claude Code (git clone):**
+Your results may differ: sources change, and some refuse or rate limit a client.
+Those come out as CANNOT CHECK, never as a pass. The script needs Python 3 and no
+packages. Behind a proxy that inspects TLS, point `SSL_CERT_FILE` at your
+certificate bundle.
+
+## Install
+
 ```bash
-git clone https://github.com/wan-huiyan/external-data-scout.git ~/.claude/skills/external-data-scout
+/plugin marketplace add wan-huiyan/external-data-scout
+/plugin install external-data-scout@wan-huiyan-external-data-scout
 ```
 
-**Cursor** (2.4+):
+Or copy the skill folder:
+
 ```bash
-# Per-project rule (most reliable)
-mkdir -p .cursor/rules
-# Copy plugins/external-data-scout/SKILL.md content into .cursor/rules/external-data-scout.mdc with alwaysApply: true
-
-# Or via npx skills CLI
-npx skills add wan-huiyan/external-data-scout --global
+git clone --depth 1 https://github.com/wan-huiyan/external-data-scout.git /tmp/external-data-scout
+mkdir -p ~/.claude/skills && cp -R /tmp/external-data-scout/plugins/external-data-scout ~/.claude/skills/external-data-scout
 ```
 
-## What You Get
+For Cursor, copy the same folder to `~/.cursor/skills/external-data-scout`.
 
-- **Self-contained HTML report** with source cards grouped by tier (Foundation / Always-On / Enrichments)
-- **Freshness ranking table** — all sources sorted by lag, with coloured badges
-- **Field-level schemas** — exact column names, data types, sample values for every source
-- **Copy-paste Python code** — 3-5 line fetch functions for each API/download source
-- **Fact-check results** — every URL, series ID, and field name verified against live endpoints
-- **Action items roadmap** — prioritised implementation steps with effort estimates
+## Use
 
-## How It Works
+- "Verify these field names."
+- "Fact-check this data report."
+- "Find data sources for this model and check them."
 
-| Phase | What happens | Tools used |
-|-------|-------------|------------|
-| **1. Brainstorm** | Align on scope, source list, evaluation criteria | Conversation with user |
-| **2. Research** | Parallel agents deep-dive each source | `data-researcher`, `research-analyst`, web search |
-| **3. Build** | Assemble HTML report with source cards | Write, preview server |
-| **4. Verify** | curl-test endpoints, check field names, verify freshness | Parallel verification agents |
-| **5. Correct** | Fix errors, add warning badges, update version | Edit, preview server |
+It also scouts sources and writes a data dictionary (triggers: "find data
+sources", "what APIs are available", "scout enrichment sources", "data
+dictionary", "catalog our data stack", "what open data can we use"). That part is
+ordinary research; see
+[references/research-and-report.md](plugins/external-data-scout/references/research-and-report.md).
 
-## Key Design Decisions
+## Limits
 
-- **Verify everything.** Training knowledge is often close but not exact. One wrong field name wastes an engineer's afternoon. Phase 4 exists specifically to catch these.
-- **Freshness-first ranking.** Sources sorted by lag (not alphabetically or by domain) because lag determines which sources cover the analysis window.
-- **Transparency over confidence.** If a field name can't be verified (e.g., licensed platform with gated docs), the report says so with a warning badge rather than guessing.
-- **Licensed platform escalation ladder.** For gated platforms (Pathmatics, SimilarWeb, Comscore), document what's publicly known (metrics, dimensions, export formats) and provide actionable next steps to get the exact schema.
+- It checks that an address answers and that a key, column or title is there. It
+  does not check that the numbers are right, the units, the licence or how fresh
+  the data is.
+- It reads only what a plain HTTP request returns: no logins, no JavaScript pages.
+- Licensed platforms mostly come out as CANNOT CHECK.
 
-## URL Verification Patterns
-
-The skill includes battle-tested patterns for verifying data source URLs, learned from fact-checking 19 claims across 15 sources:
-
-**Known-unstable (verify every time):**
-- ONS API endpoints (retired Nov 2024, data still available via website JSON)
-- FRED OECD-sourced series IDs (rotate when OECD restructures)
-- UK building society/financial institution URL paths (change without redirects)
-
-**Known-stable (high confidence):**
-- Open-Meteo archive API, GOV.UK endpoints, FRED core US series, yfinance tickers
-
-## Limitations
-
-- **Cannot verify licensed platform field names** without platform access (Pathmatics, SimilarWeb, etc.)
-- **Training knowledge URLs decay** — endpoints from 6+ months ago may have changed paths. Phase 4 catches this, but initial research may produce stale URLs.
-- **No automated data pipeline creation** — the report documents how to fetch data; it doesn't build the pipeline for you
-- **HTML output only** — no native PDF export (use browser print-to-PDF with the included print CSS)
-
-## Dependencies
-
-| Dependency | Required? | What happens without it |
-|-----------|-----------|------------------------|
-| Web search | Recommended | Research agents fall back to training knowledge (less current) |
-| Preview server | Recommended | Can't verify HTML rendering during build phase |
-| `curl` | Required for Phase 4 | Cannot verify API endpoints — all claims marked unverified |
-
-## Triggers
-
-The skill activates on phrases like:
-- "Find data sources", "what APIs are available"
-- "Scout enrichment sources", "data dictionary"
-- "Catalog our data stack", "what open data can we use"
-- "Verify these field names", "fact-check this data report"
-
-## Related Skills
-
-- [**agent-review-panel**](https://github.com/wan-huiyan/agent-review-panel) — Multi-agent adversarial review. Used in Phase 4 to run parallel verification agents against live endpoints.
-- [**ai-trust-evaluation**](https://github.com/wan-huiyan/ai-trust-evaluation) — Evaluate trust and accuracy of AI-generated claims. Useful for scoring confidence in data source documentation.
-- [**data-provenance-verifier**](https://github.com/wan-huiyan/data-provenance-verifier) — Verify that data files are genuine and have provenance docs. Complements Phase 4 for file-based sources.
-- **frontend-design** / **theme-factory** — For building polished HTML reports in Phase 3 with consistent design systems.
-
-## Version History
-
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0.0 | 2026-04-15 | Initial release. 5-phase workflow, URL verification patterns, licensed platform escalation ladder. Battle-tested on a 15-source UK retail data dictionary. |
-
-## License
-
-MIT
+History: [CHANGELOG.md](CHANGELOG.md). Licence: [MIT](LICENSE).
