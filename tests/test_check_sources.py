@@ -135,6 +135,22 @@ class CheckSources(unittest.TestCase):
                 self.assertNotIn("SECRET", json.dumps(record))
                 self.assertNotIn("SECRET", (Path(tmp) / "a.json").read_text())
 
+    def test_hiding_keys_never_changes_the_verdict(self):
+        # "keyword" and "author" look like key and auth; the page still has to be read as it is
+        ROUTES["/find"] = (200, HTML, "<title>Series on inflation by Bernanke</title>")
+        self.assert_verdict("PASS", "/find?keyword=inflation&author=Bernanke", "title", "inflation by Bernanke")
+        ROUTES["/quoted"] = (200, JSON, r'{"note": "<a href=\"/x?key=abc\">x</a>", "months": 1}')
+        with tempfile.TemporaryDirectory() as tmp:
+            record = check_sources.run_claim(
+                {"id": "a", "claim": "c", "url": self.base + "/quoted", "check": "field", "expect": "months"},
+                timeout=5, bodies=Path(tmp))
+            self.assertEqual(record["verdict"], "PASS", record)
+            json.loads((Path(tmp) / "a.json").read_text())
+
+    def test_a_key_cut_short_in_the_excerpt_is_not_saved(self):
+        ROUTES["/long"] = (400, JSON, '{"error": "' + "x" * 175 + ' SECRET1234567890 is not a valid login"}')
+        self.assertNotIn("SECRET", json.dumps(self.claim("/long?token=SECRET1234567890", "field", "x")))
+
     def test_keys_never_reach_the_saved_record(self):
         record = self.claim("/data?series=1&api_key=SECRET123&token=SECRET456", "field", "months")
         self.assertEqual(record["verdict"], "PASS")

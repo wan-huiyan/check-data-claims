@@ -43,7 +43,7 @@ PASS, FAIL, CANNOT = "PASS", "FAIL", "CANNOT CHECK"
 CHECKS = ("page", "field", "value", "title")
 MAX_BYTES = 10_000_000
 USER_AGENT = "source-check/2.0"
-SECRET = re.compile(r"(?i)([?&][^=&#]*(?:key|token|secret|password|pwd|sig|auth|appid)[^=&#]*=)([^&#\s\"']+)")
+SECRET = re.compile(r"(?i)([?&][^=&#]*(?:key|token|secret|password|pwd|sig|auth|appid)[^=&#]*=)([^&#\s\"'\\]+)")
 BLOCKED_PAGE = re.compile(r"(?i)just a moment|access denied|captcha|are you (a )?human|attention required")
 NEEDS_KEY = re.compile(r"(?i)api[_ -]?key|unauthori|authenticat|credential|access token")
 
@@ -269,11 +269,18 @@ def run_claim(claim: dict, timeout: float, bodies: Path | None = None) -> dict:
         sha256=hashlib.sha256(resp["body"]).hexdigest(),
     )
     # latin-1 maps every byte to one character and back, so only secrets change.
-    resp["body"] = redact(resp["body"].decode("latin-1"), secrets).encode("latin-1")
+    clean = {**resp, "body": redact(resp["body"].decode("latin-1"), secrets).encode("latin-1")}
     if bodies:
-        record["saved_body"] = save_body(bodies, record["id"], resp)
+        record["saved_body"] = save_body(bodies, record["id"], clean)
     try:
+        # The verdict comes from the reply as it was sent. The words that are saved come from the
+        # redacted copy, unless hiding a value changed what was found; then only the verdict is kept.
         verdict, reason, excerpt = judge(check, expect, resp)
+        shown, clean_reason, clean_excerpt = judge(check, expect, clean)
+        if shown == verdict:
+            reason, excerpt = clean_reason, clean_excerpt
+        elif clean["body"] != resp["body"]:
+            reason, excerpt = "read before a key-like value was hidden from the saved copy", ""
     except Exception as exc:  # one odd response must not lose the other claims
         return done(CANNOT, f"could not read the response: {exc!r}")
     if verdict == PASS and resp["final_url"] != url:
