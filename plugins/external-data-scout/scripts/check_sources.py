@@ -29,6 +29,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import html
 import io
 import json
 import re
@@ -42,14 +43,26 @@ PASS, FAIL, CANNOT = "PASS", "FAIL", "CANNOT CHECK"
 CHECKS = ("page", "field", "value", "title")
 MAX_BYTES = 10_000_000
 USER_AGENT = "source-check/2.0"
-SECRET = re.compile(r"(?i)([?&][^=&#]*(?:key|token|secret|password|sig)[^=&#]*=)[^&#\s\"']+")
+SECRET = re.compile(r"(?i)([?&][^=&#]*(?:key|token|secret|password|pwd|sig|auth|appid)[^=&#]*=)([^&#\s\"']+)")
 BLOCKED_PAGE = re.compile(r"(?i)just a moment|access denied|captcha|are you (a )?human|attention required")
 NEEDS_KEY = re.compile(r"(?i)api[_ -]?key|unauthori|authenticat|credential|access token")
 
 
-def redact(text: str) -> str:
-    """Keep keys and tokens out of anything that is saved or printed."""
+def redact(text: str, secrets: tuple = ()) -> str:
+    """Keep keys and tokens out of anything that is saved or printed.
+
+    secrets holds the values sent in the address: some sources repeat them in the reply.
+    """
+    for value in secrets:
+        text = text.replace(value, "REDACTED")
     return SECRET.sub(r"\1REDACTED", text)
+
+
+def secrets_in(url: str) -> tuple:
+    # Very short values would blank out ordinary text.
+    sent = {m.group(2) for m in SECRET.finditer(url)}
+    sent |= {urllib.parse.unquote(v) for v in sent}
+    return tuple(sorted((v for v in sent if len(v) >= 6), key=len, reverse=True))
 
 
 def resolve(url: str, check: str) -> str:
@@ -117,7 +130,25 @@ def titles(data) -> list[str]:
 
 def html_title(text: str) -> str:
     match = re.search(r"(?is)<title[^>]*>(.*?)</title>", text)
-    return " ".join(match.group(1).split()) if match else ""
+    return " ".join(html.unescape(match.group(1)).split()) if match else ""
+
+
+def same_value(got, want: str) -> bool:
+    """JSON true, null and 1.5 may be written as JSON writes them or as Python does."""
+    if isinstance(got, str):
+        return got.strip() == want
+    return want in (str(got), json.dumps(got, ensure_ascii=False))
+
+
+def sent_elsewhere(url: str, final: str) -> str:
+    """A dead page often redirects to the home page or a login, with status 200."""
+    was, now = urllib.parse.urlsplit(url).path, urllib.parse.urlsplit(final).path
+    if was.strip("/") and not now.strip("/"):
+        return "sent to the home page, so the page may be gone"
+    login = r"(?i)/(log-?in|sign-?in|sso)\b"
+    if re.search(login, now) and not re.search(login, was):
+        return "sent to a login page"
+    return ""
 
 
 def judge(check: str, expect: str, resp: dict) -> tuple[str, str, str]:
@@ -168,13 +199,15 @@ def judge(check: str, expect: str, resp: dict) -> tuple[str, str, str]:
         return CANNOT, "got a web page, not data", title or start
 
     if check == "value":
-        path, _, want = expect.partition("=")
+        path, equals, want = expect.partition("=")
+        if not equals:
+            return CANNOT, "a value check needs path=value in 'expect'", ""
         if not ok_json:
             return CANNOT, "not JSON", start
         present, got = lookup(data, path.strip())
         if not present:
             return FAIL, f"no key {path!r}", "top keys: " + ", ".join(list(data)[:10]) if isinstance(data, dict) else start
-        same = str(got).strip() == want.strip()
+        same = same_value(got, want.strip())
         return (PASS if same else FAIL), f"{path} = {str(got)[:100]!r}", f"{path} = {str(got)[:200]}"
 
     # field
@@ -184,6 +217,8 @@ def judge(check: str, expect: str, resp: dict) -> tuple[str, str, str]:
             return PASS, "key is there", f"{expect} = {json.dumps(got, ensure_ascii=False)[:160]}"
         keys = list(data)[:10] if isinstance(data, dict) else []
         return FAIL, f"no key {expect!r}", "top keys: " + ", ".join(keys)
+    if "\0" in text[:5000]:
+        return CANNOT, "a binary file, not JSON or CSV", ""
     rows = list(csv.reader(io.StringIO(text[:5000])))
     if len(rows) >= 1 and len(rows[0]) >= 2:
         header = [c.strip() for c in rows[0]]
@@ -201,18 +236,19 @@ def save_body(folder: Path, claim_id: str, resp: dict) -> str:
     kind = resp["content_type"]
     suffix = next((s for s in ("json", "csv", "html") if s in kind), "txt")
     path = folder / f"{claim_id}.{suffix}"
-    # latin-1 maps every byte to one character and back, so only secrets change.
-    path.write_bytes(redact(resp["body"].decode("latin-1")).encode("latin-1"))
+    path.write_bytes(resp["body"])
     return f"{folder.name}/{path.name}"
 
 
 def run_claim(claim: dict, timeout: float, bodies: Path | None = None) -> dict:
     record = {k: (claim.get(k) or "").strip() for k in ("id", "claim", "url", "check", "expect")}
     record["checked_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    record["url"], raw_url = redact(record["url"]), record["url"]
+    raw_url = record["url"]
+    secrets = secrets_in(raw_url)
+    record["url"] = redact(raw_url, secrets)
 
     def done(verdict, reason, excerpt=""):
-        record.update(verdict=verdict, reason=redact(reason), excerpt=redact(excerpt))
+        record.update(verdict=verdict, reason=redact(reason, secrets), excerpt=redact(excerpt, secrets))
         return record
 
     check, expect = record["check"].lower(), record["expect"]
@@ -227,15 +263,23 @@ def run_claim(claim: dict, timeout: float, bodies: Path | None = None) -> dict:
         return done(CANNOT, f"request failed: {exc}")
     record.update(
         status=resp["status"],
-        final_url=redact(resp["final_url"]),
+        final_url=redact(resp["final_url"], secrets),
         content_type=resp["content_type"],
         bytes=len(resp["body"]),
         sha256=hashlib.sha256(resp["body"]).hexdigest(),
     )
+    # latin-1 maps every byte to one character and back, so only secrets change.
+    resp["body"] = redact(resp["body"].decode("latin-1"), secrets).encode("latin-1")
     if bodies:
         record["saved_body"] = save_body(bodies, record["id"], resp)
-    verdict, reason, excerpt = judge(check, expect, resp)
+    try:
+        verdict, reason, excerpt = judge(check, expect, resp)
+    except Exception as exc:  # one odd response must not lose the other claims
+        return done(CANNOT, f"could not read the response: {exc!r}")
     if verdict == PASS and resp["final_url"] != url:
+        elsewhere = sent_elsewhere(url, resp["final_url"]) if check == "page" else ""
+        if elsewhere:
+            return done(CANNOT, elsewhere, excerpt)
         reason += "; redirected, update the address"
     return done(verdict, reason, excerpt)
 
@@ -281,9 +325,9 @@ def main(argv: list[str] | None = None) -> int:
     for claim in claims:
         record = run_claim(claim, args.timeout, None if args.no_bodies else out / "bodies")
         records.append(record)
-        (out / f"{record['id']}.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+        (out / f"{record['id']}.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{record['verdict']:<13}{record['id']:<28}{record['reason'][:90]}", flush=True)
-    (out / "results.md").write_text(table(records))
+    (out / "results.md").write_text(table(records), encoding="utf-8")
 
     verdicts = [r["verdict"] for r in records]
     print(f"{verdicts.count(PASS)} passed, {verdicts.count(FAIL)} failed, "

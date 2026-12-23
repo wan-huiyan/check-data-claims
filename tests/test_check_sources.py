@@ -29,6 +29,11 @@ ROUTES = {
     "/limited": (429, JSON, "{}"),
     "/down": (503, HTML, "down"),
     "/empty": (200, JSON, ""),
+    "/types": (200, JSON, '{"open": true, "end": null, "rate": 1.5}'),
+    "/binary": (200, "application/octet-stream", "PK\x03\x04\x00,\x00,\n"),
+    "/amp": (200, HTML, "<html><head><title>Food &amp; drink</title></head></html>"),
+    "/": (200, HTML, "<html><head><title>Welcome</title></head></html>"),
+    "/login": (200, HTML, "<html><head><title>Hello</title></head></html>"),
 }
 
 
@@ -38,9 +43,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
-        if path == "/moved":
+        if path in ("/moved", "/retired", "/members"):
             self.send_response(301)
-            self.send_header("Location", "/page")
+            self.send_header("Location", {"/moved": "/page", "/retired": "/", "/members": "/login"}[path])
             self.end_headers()
             return
         status, kind, body = ROUTES.get(path, (404, HTML, "<title>Not found</title>"))
@@ -101,6 +106,34 @@ class CheckSources(unittest.TestCase):
 
     def test_redirect_is_reported(self):
         self.assertIn("redirected", self.claim("/moved", "page")["reason"])
+
+    def test_a_redirect_to_the_home_page_or_a_login_is_not_a_pass(self):
+        self.assert_verdict("CANNOT CHECK", "/retired", "page")
+        self.assert_verdict("CANNOT CHECK", "/members", "page")
+        self.assert_verdict("PASS", "/login", "page")
+
+    def test_values_that_are_not_text(self):
+        for expect in ("open=true", "open=True", "end=null", "rate=1.5"):
+            self.assert_verdict("PASS", "/types", "value", expect)
+        self.assert_verdict("FAIL", "/types", "value", "open=false")
+        self.assert_verdict("CANNOT CHECK", "/types", "value", "open")
+
+    def test_a_binary_file_cannot_be_checked(self):
+        self.assert_verdict("CANNOT CHECK", "/binary", "field", "x")
+
+    def test_title_with_an_escaped_character(self):
+        self.assert_verdict("PASS", "/amp", "title", "Food & drink")
+
+    def test_a_key_the_source_repeats_is_not_saved(self):
+        ROUTES["/repeat"] = (200, JSON, '{"request": {"apikey": "SECRET%2F123", "raw": "SECRET/123"}, "ok": 1}')
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("api_key", "appid", "auth"):
+                record = check_sources.run_claim(
+                    {"id": "a", "claim": "c", "url": f"{self.base}/repeat?{name}=SECRET%2F123", "check": "field",
+                     "expect": "request"}, timeout=5, bodies=Path(tmp))
+                self.assertEqual(record["verdict"], "PASS")
+                self.assertNotIn("SECRET", json.dumps(record))
+                self.assertNotIn("SECRET", (Path(tmp) / "a.json").read_text())
 
     def test_keys_never_reach_the_saved_record(self):
         record = self.claim("/data?series=1&api_key=SECRET123&token=SECRET456", "field", "months")

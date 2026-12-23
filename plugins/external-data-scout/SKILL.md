@@ -54,7 +54,8 @@ address, SHA-256, a short excerpt), `results.md`, and each full response under
 A 200 response is not proof: the key, column or title must match.
 
 **Keys.** Never put a key in a claims file that will be committed. Values of URL
-parameters named like keys or tokens are removed from saved results.
+parameters named like keys or tokens are removed from saved results, also where the
+source repeats them. A key inside the path or under another name is not recognised.
 
 **What the script cannot test** (file contents beyond CSV headers, units,
 freshness, licensed platforms): [references/verify-by-hand.md](references/verify-by-hand.md).
