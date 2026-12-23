@@ -1,0 +1,17 @@
+{
+  "id": "ons-web",
+  "claim": "The ONS website serves series EAFU as JSON",
+  "url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data",
+  "check": "value",
+  "expect": "description.cdid=EAFU",
+  "checked_at": "2026-12-23T17:43:40Z",
+  "status": 200,
+  "final_url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data",
+  "content_type": "application/json",
+  "bytes": 127229,
+  "sha256": "89a77dffa52d0759765813274fffdfa48c66a38740981670c4f9583714bb4822",
+  "saved_body": "bodies/ons-web.json",
+  "verdict": "PASS",
+  "reason": "description.cdid = 'EAFU'",
+  "excerpt": "description.cdid = EAFU"
+}

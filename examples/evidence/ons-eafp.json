@@ -1,0 +1,17 @@
+{
+  "id": "ons-eafp",
+  "claim": "ONS has a retail series EAFP",
+  "url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafp/drsi/data",
+  "check": "field",
+  "expect": "months",
+  "checked_at": "2026-12-23T17:43:41Z",
+  "status": 404,
+  "final_url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafp/drsi/data",
+  "content_type": "text/html",
+  "bytes": 27237,
+  "sha256": "767d0eea62164bd7589b25d5ea836879b8e95ff678117397dd5c707b57668f32",
+  "saved_body": "bodies/ons-eafp.html",
+  "verdict": "FAIL",
+  "reason": "HTTP 404: nothing at this address",
+  "excerpt": "Page not found - Office for National Statistics"
+}

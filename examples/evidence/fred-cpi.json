@@ -1,0 +1,11 @@
+{
+  "id": "fred-cpi",
+  "claim": "FRED CPIAUCSL downloads as CSV without a key",
+  "url": "fred:CPIAUCSL",
+  "check": "field",
+  "expect": "CPIAUCSL",
+  "checked_at": "2026-12-23T17:45:03Z",
+  "verdict": "CANNOT CHECK",
+  "reason": "request failed: The read operation timed out",
+  "excerpt": ""
+}

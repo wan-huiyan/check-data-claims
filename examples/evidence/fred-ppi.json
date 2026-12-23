@@ -1,0 +1,11 @@
+{
+  "id": "fred-ppi",
+  "claim": "FRED GBRPRCNTO01IXOBSAM is UK PPI non-food",
+  "url": "fred:GBRPRCNTO01IXOBSAM",
+  "check": "title",
+  "expect": "Producer Price",
+  "checked_at": "2026-12-23T17:43:42Z",
+  "verdict": "CANNOT CHECK",
+  "reason": "request failed: The read operation timed out",
+  "excerpt": ""
+}

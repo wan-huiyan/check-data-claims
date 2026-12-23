@@ -1,0 +1,17 @@
+{
+  "id": "ons-eafu-volume",
+  "claim": "ONS EAFU is a clothing and footwear volume series",
+  "url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data",
+  "check": "title",
+  "expect": "(vol",
+  "checked_at": "2026-12-23T17:43:41Z",
+  "status": 200,
+  "final_url": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/eafu/drsi/data",
+  "content_type": "application/json",
+  "bytes": 127229,
+  "sha256": "89a77dffa52d0759765813274fffdfa48c66a38740981670c4f9583714bb4822",
+  "saved_body": "bodies/ons-eafu-volume.json",
+  "verdict": "FAIL",
+  "reason": "title does not contain '(vol'",
+  "excerpt": "RSI:textiles, clothing & footwear (val nsa):All Business Index"
+}

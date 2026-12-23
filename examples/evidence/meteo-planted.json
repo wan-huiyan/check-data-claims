@@ -1,0 +1,17 @@
+{
+  "id": "meteo-planted",
+  "claim": "Open-Meteo archive accepts wind_gust_max_10m (planted wrong on purpose)",
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=51.5&longitude=-0.12&start_date=2026-01-01&end_date=2026-01-02&daily=wind_gust_max_10m&timezone=UTC",
+  "check": "field",
+  "expect": "daily.wind_gust_max_10m",
+  "checked_at": "2026-12-23T17:45:47Z",
+  "status": 400,
+  "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=51.5&longitude=-0.12&start_date=2026-01-01&end_date=2026-01-02&daily=wind_gust_max_10m&timezone=UTC",
+  "content_type": "application/json",
+  "bytes": 124,
+  "sha256": "e8bd42915b2d0b10ccf21f5fe3b9e97fcd9b55e700c8f56e293f9585129d1f6e",
+  "saved_body": "bodies/meteo-planted.json",
+  "verdict": "FAIL",
+  "reason": "HTTP 400: the source rejects this request",
+  "excerpt": "{\"reason\":\"Invalid value: Cannot initialize ForecastVariableDaily from invalid String value wind_gust_max_10m\",\"error\":true}"
+}
