@@ -4,13 +4,8 @@
   "url": "fred:GBRPRCNTO01IXOBSAM",
   "check": "title",
   "expect": "Construction",
-  "checked_at": "2026-12-23T17:27:46Z",
-  "status": 200,
-  "final_url": "https://fred.stlouisfed.org/series/GBRPRCNTO01IXOBSAM",
-  "content_type": "text/html",
-  "bytes": 76628,
-  "sha256": "bcf5694b87fff21e45c3197794a9f54c98d7bb152621694204bd9c785a2f6bf5",
-  "verdict": "PASS",
-  "reason": "title matches",
-  "excerpt": "Production, Sales, Work Started and Orders: Production Volume: Economic Activity: Construction for United Kingdom (GBRPRCNTO01IXOBSAM) | FRED | St. Louis Fed"
+  "checked_at": "2026-12-23T17:44:23Z",
+  "verdict": "CANNOT CHECK",
+  "reason": "request failed: The read operation timed out",
+  "excerpt": ""
 }

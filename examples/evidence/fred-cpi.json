@@ -4,13 +4,8 @@
   "url": "fred:CPIAUCSL",
   "check": "field",
   "expect": "CPIAUCSL",
-  "checked_at": "2026-12-23T17:27:46Z",
-  "status": 200,
-  "final_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
-  "content_type": "application/csv",
-  "bytes": 17801,
-  "sha256": "4e5106a77e46ea483177288858343ee0d4d121dad1db846e6176d6ea50659080",
-  "verdict": "PASS",
-  "reason": "column is there",
-  "excerpt": "observation_date,CPIAUCSL | 1947-01-01,21.480"
+  "checked_at": "2026-12-23T17:45:03Z",
+  "verdict": "CANNOT CHECK",
+  "reason": "request failed: The read operation timed out",
+  "excerpt": ""
 }

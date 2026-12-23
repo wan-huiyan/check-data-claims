@@ -107,6 +107,20 @@ class CheckSources(unittest.TestCase):
         self.assertEqual(record["verdict"], "PASS")
         self.assertNotIn("SECRET", json.dumps(record))
 
+    def test_the_live_response_is_saved_without_secrets_and_ignored_by_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bodies = Path(tmp) / "bodies"
+            ROUTES["/echo"] = (200, JSON, '{"next": "https://x.test/p?api_key=SECRET789"}')
+            record = check_sources.run_claim(
+                {"id": "a", "claim": "c", "url": self.base + "/echo", "check": "field", "expect": "next"},
+                timeout=5, bodies=bodies)
+            saved = (bodies / "a.json").read_text()
+            self.assertEqual(record["saved_body"], "bodies/a.json")
+            self.assertIn("x.test", saved)
+            self.assertNotIn("SECRET", saved)
+            self.assertNotIn("SECRET", json.dumps(record))
+            self.assertEqual((bodies / ".gitignore").read_text(), "*\n")
+
     def test_series_shorthand(self):
         self.assertEqual(check_sources.resolve("fred:ABC", "field"),
                          "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ABC")
@@ -135,6 +149,7 @@ class CheckSources(unittest.TestCase):
             saved = json.loads((Path(tmp) / "out/a.json").read_text())
             self.assertEqual(len(saved["sha256"]), 64)
             self.assertTrue((Path(tmp) / "out/results.md").exists())
+            self.assertTrue((Path(tmp) / "out/bodies/a.html").exists())
 
 
 if __name__ == "__main__":

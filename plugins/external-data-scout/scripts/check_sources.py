@@ -14,7 +14,9 @@ For a FRED series id, write fred:SERIESID as the url.
     python3 check_sources.py claims.csv --out evidence/
 
 Writes one evidence file per claim (status, final address, SHA-256 and a short
-excerpt of the response) and a results table.
+excerpt) and a results table. The full responses go to <out>/bodies/, which
+ignores itself in git: they can hold other people's content and personal details.
+--no-bodies turns that off.
 
 Verdicts: PASS, FAIL (the source says otherwise or the address does not exist),
 CANNOT CHECK (blocked, rate limited, down, or not readable).
@@ -39,7 +41,7 @@ from pathlib import Path
 PASS, FAIL, CANNOT = "PASS", "FAIL", "CANNOT CHECK"
 CHECKS = ("page", "field", "value", "title")
 MAX_BYTES = 10_000_000
-USER_AGENT = "source-check/2.0 (+https://github.com/wan-huiyan/external-data-scout)"
+USER_AGENT = "source-check/2.0"
 SECRET = re.compile(r"(?i)([?&][^=&#]*(?:key|token|secret|password|sig)[^=&#]*=)[^&#\s\"']+")
 BLOCKED_PAGE = re.compile(r"(?i)just a moment|access denied|captcha|are you (a )?human|attention required")
 NEEDS_KEY = re.compile(r"(?i)api[_ -]?key|unauthori|authenticat|credential|access token")
@@ -192,7 +194,19 @@ def judge(check: str, expect: str, resp: dict) -> tuple[str, str, str]:
     return CANNOT, "neither JSON nor CSV", start
 
 
-def run_claim(claim: dict, timeout: float) -> dict:
+def save_body(folder: Path, claim_id: str, resp: dict) -> str:
+    """Keep the live response, with keys removed. The folder ignores itself in git."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ".gitignore").write_text("*\n")
+    kind = resp["content_type"]
+    suffix = next((s for s in ("json", "csv", "html") if s in kind), "txt")
+    path = folder / f"{claim_id}.{suffix}"
+    # latin-1 maps every byte to one character and back, so only secrets change.
+    path.write_bytes(redact(resp["body"].decode("latin-1")).encode("latin-1"))
+    return f"{folder.name}/{path.name}"
+
+
+def run_claim(claim: dict, timeout: float, bodies: Path | None = None) -> dict:
     record = {k: (claim.get(k) or "").strip() for k in ("id", "claim", "url", "check", "expect")}
     record["checked_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     record["url"], raw_url = redact(record["url"]), record["url"]
@@ -218,6 +232,8 @@ def run_claim(claim: dict, timeout: float) -> dict:
         bytes=len(resp["body"]),
         sha256=hashlib.sha256(resp["body"]).hexdigest(),
     )
+    if bodies:
+        record["saved_body"] = save_body(bodies, record["id"], resp)
     verdict, reason, excerpt = judge(check, expect, resp)
     if verdict == PASS and resp["final_url"] != url:
         reason += "; redirected, update the address"
@@ -242,6 +258,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("claims", help="CSV with id, claim, url, check, expect")
     p.add_argument("--out", default="evidence", help="folder for the saved results")
     p.add_argument("--timeout", type=float, default=40)
+    p.add_argument("--no-bodies", action="store_true", help="do not keep the full responses")
     args = p.parse_args(argv)
 
     try:
@@ -262,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     records = []
     for claim in claims:
-        record = run_claim(claim, args.timeout)
+        record = run_claim(claim, args.timeout, None if args.no_bodies else out / "bodies")
         records.append(record)
         (out / f"{record['id']}.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
         print(f"{record['verdict']:<13}{record['id']:<28}{record['reason'][:90]}", flush=True)
