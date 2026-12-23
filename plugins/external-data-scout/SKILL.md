@@ -29,7 +29,9 @@ meteo,Open-Meteo returns daily max temperature,https://archive-api.open-meteo.co
 | `title` | the page or series title contains the text |
 
 For a series ID, check the `title` too. An ID that exists can still be the wrong
-series.
+series. FRED's website may not answer a script (CANNOT CHECK); then check the
+series through FRED's official API with the user's own key, and keep that key out
+of committed files.
 
 **2. Run it** (Python 3, no packages):
 
@@ -38,7 +40,8 @@ python3 scripts/check_sources.py claims.csv --out evidence/
 ```
 
 The script sits in this skill's folder. It saves one file per claim (status, final
-address, SHA-256, a short excerpt) and `results.md`.
+address, SHA-256, a short excerpt), `results.md`, and each full response under
+`evidence/bodies/`, which ignores itself in git.
 
 **3. Report the verdicts as they are.**
 

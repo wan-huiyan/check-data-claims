@@ -33,7 +33,7 @@ institutions like ONS, FRED, BoE are stable. But training knowledge about
    break. Always verify UK/international FRED series — US-domestic ones are safe.
 
 2. **Training knowledge fabricates plausible-but-wrong series IDs.** Example:
-   `EAFP` was listed as an ONS CDID but doesn't exist (404, checked 2026-12-23). The alphabetical
+   `EAFP` was listed as an ONS CDID but we found no such series (nothing at its retail sales address, 404, checked 2026-12-23). The alphabetical
    sequence goes EAFS, EAFT, EAFU, EAFV, EAFW — no EAFP. The ID *looked*
    plausible but was hallucinated. Always verify series IDs against the
    provider's own catalog, not just check if the concept exists.

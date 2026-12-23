@@ -4,12 +4,12 @@
 
 AI invents convincing series IDs and API fields. This Claude Code skill checks each
 one against the live source before you build on it: **pass, fail or cannot check**,
-with what the source returned saved to disk. For data scientists and analysts
+with the live response saved to disk. For data scientists and analysts
 scoping outside data.
 
 ## The check
 
-15 claims about public sources, run live on 2026-12-23: 8 passed, 6 failed, 1
+15 claims about public sources, run live on 2026-12-23: 6 passed, 5 failed, 4
 could not be checked. The claims are mostly ones this skill's earlier notes made
 from memory or from an April 2026 check, plus some wrong versions of them; one is
 planted and says so. The sample was picked to include known mistakes, so the
@@ -18,25 +18,28 @@ ratio says nothing about how often AI is wrong.
 | Claimed | Result | What the live source returned |
 |---|---|---|
 | ONS series `EAFU` is a clothing and footwear **volume** series | FAIL | `textiles, clothing & footwear (val nsa)`: it is value. This skill's own notes had it wrong |
-| ONS has a retail series `EAFP` | FAIL | 404, no such series |
-| FRED `GBRPRCNTO01IXOBSAM` is UK PPI non-food | FAIL | the series is construction production |
+| ONS has a retail series `EAFP` | FAIL | 404, nothing at that series address |
 | The ONS Beta API serves `EAFU` | FAIL | 404, `No API is defined` |
 | Nationwide's index is at `/about/house-price-index` | FAIL | 404. `/house-price-index` passes |
 | Open-Meteo accepts `wind_gust_max_10m` (planted) | FAIL | 400, invalid value |
 | FRED's API returns `CPIAUCSL` observations | CANNOT CHECK | it wants an API key |
-| FRED `CPIAUCSL` downloads as CSV without a key | PASS | column is there |
+| FRED `GBRPRCNTO01IXOBSAM` is UK PPI non-food | CANNOT CHECK | FRED did not answer within the time limit |
+| GOV.UK bank holidays JSON has `england-and-wales.events` | PASS | key is there |
 | DESNZ fuel prices are at the oil-and-petroleum page | PASS | redirected: update the address |
 
 All 15 rows: [examples/evidence/results.md](examples/evidence/results.md). Claims
 file: [examples/public-claims.csv](examples/public-claims.csv). One file of evidence
-per claim is in [examples/evidence/](examples/evidence/).
+per claim is in [examples/evidence/](examples/evidence/). The script also saves each
+full response under `bodies/`, which stays out of git.
 
 ```bash
 python3 plugins/external-data-scout/scripts/check_sources.py examples/public-claims.csv --out evidence/
 ```
 
 Your results may differ: sources change, and some refuse or rate limit a client.
-Those come out as CANNOT CHECK, never as a pass. The script needs Python 3 and no
+Those come out as CANNOT CHECK, never as a pass.
+In this run FRED answered none of the three series requests; its official API,
+with your own key, is the route for those. The script needs Python 3 and no
 packages. Behind a proxy that inspects TLS, point `SSL_CERT_FILE` at your
 certificate bundle.
 
