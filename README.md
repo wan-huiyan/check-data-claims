@@ -69,10 +69,17 @@ mkdir -p ~/.claude/skills && cp -R /tmp/check-data-claims/plugins/check-data-cla
 
 For Cursor, copy the same folder to `~/.cursor/skills/check-data-claims`.
 
-This skill was called `external-data-scout` until version 2.1.0. A plugin install
-moves to the new name by itself after
-`claude plugin marketplace update wan-huiyan-external-data-scout`; the marketplace
-keeps its old name. If you copied the folder, delete the old one and copy again.
+This skill was called `external-data-scout` until version 2.1.0. If you installed
+the plugin then, run these two commands (the marketplace keeps its old name):
+
+```bash
+claude plugin marketplace update wan-huiyan-external-data-scout
+claude plugin install check-data-claims@wan-huiyan-external-data-scout
+```
+
+The update rewrites your settings to the new name. In a test with Claude Code
+2.1.339, `claude plugin list` then showed neither name until the second command.
+If you copied the folder, delete the old one and copy again.
 
 ## Use
 

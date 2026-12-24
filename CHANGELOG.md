@@ -1,9 +1,10 @@
 # Changelog
 
 ## 2.1.0 (2026-12-24)
-- Renamed from `external-data-scout` to `check-data-claims`. Plugin installs move to
-  the new name after `claude plugin marketplace update wan-huiyan-external-data-scout`
-  (the marketplace keeps its name). A copied skill folder does not move by itself.
+- Renamed from `external-data-scout` to `check-data-claims`. The marketplace keeps its
+  name. Plugin users: run `claude plugin marketplace update wan-huiyan-external-data-scout`,
+  then `claude plugin install check-data-claims@wan-huiyan-external-data-scout`.
+  A copied skill folder does not move by itself.
 - The README table now shows all 15 checked claims: what was said before, what the
   source returned and what was changed.
 - Removed an example that the evidence contradicts: Open-Meteo accepts both
