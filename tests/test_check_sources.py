@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "plugins/external-data-scout/scripts"))
+sys.path.insert(0, str(ROOT / "plugins/check-data-claims/scripts"))
 
 import check_sources  # noqa: E402
 

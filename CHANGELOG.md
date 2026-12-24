@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 (2026-12-24)
+- Renamed from `external-data-scout` to `check-data-claims`. Plugin installs move to
+  the new name after `claude plugin marketplace update wan-huiyan-external-data-scout`
+  (the marketplace keeps its name). A copied skill folder does not move by itself.
+- The README table now shows all 15 checked claims: what was said before, what the
+  source returned and what was changed.
+- Removed an example that the evidence contradicts: Open-Meteo accepts both
+  `windgusts_10m_max` and `wind_gusts_10m_max`.
+
 ## 2.0.0 (2026-12-23)
 - New `scripts/check_sources.py`: pass, fail or cannot check for URLs, series IDs
   and field names, with evidence saved.

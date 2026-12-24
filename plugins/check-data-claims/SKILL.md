@@ -1,9 +1,11 @@
 ---
-name: external-data-scout
-description: "Check data-source claims against the live source before anything is built on them: URLs, series IDs and field names, each returned as pass, fail or cannot check, with the response saved. Also scouts and documents external data sources, open or paid, with field-level schemas, code snippets and freshness rankings. Use whenever the user wants to verify or fact-check claims about data schemas, field names, API structures or series IDs, or asks what external data is available and how to access it. Triggers on: 'find data sources', 'what APIs are available', 'scout enrichment sources', 'data dictionary', 'catalog our data stack', 'verify these field names', 'fact-check this data report', 'what open data can we use'."
+name: check-data-claims
+description: "Check data-source claims against the live source before anything is built on them: URLs, series IDs and field names, each returned as pass, fail or cannot check, with the response saved. Also scouts and documents external data sources, open or paid, with field-level schemas, code snippets and freshness rankings. Use whenever the user wants to verify or fact-check claims about data schemas, field names, API structures or series IDs, or asks what external data is available and how to access it. Triggers on: 'find data sources', 'what APIs are available', 'scout enrichment sources', 'data dictionary', 'catalog our data stack', 'check data claims', 'verify these field names', 'fact-check this data report', 'what open data can we use'."
 ---
 
-# External Data Scout
+# Check data claims
+
+Until version 2.1.0 this skill was called `external-data-scout`.
 
 AI writes convincing series IDs, field names and API paths. Some are invented,
 some are real but mean something else, some have moved. Check each one against
