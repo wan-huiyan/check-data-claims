@@ -4,9 +4,12 @@
   "description": "Check data-source claims (URLs, series IDs, field names) against the live source, and scout new sources.",
   "owner": { "name": "Huiyan Wan" },
   "plugins": [{
-    "name": "external-data-scout",
-    "source": "./plugins/external-data-scout",
+    "name": "check-data-claims",
+    "source": "./plugins/check-data-claims",
     "description": "Check data-source claims (URLs, series IDs, field names) against the live source, and scout new sources.",
-    "version": "2.0.0"
-  }]
+    "version": "2.1.0"
+  }],
+  "renames": {
+    "external-data-scout": "check-data-claims"
+  }
 }

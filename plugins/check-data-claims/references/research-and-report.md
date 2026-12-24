@@ -198,8 +198,8 @@ material that follows.
   column names require platform access — this is more useful than plausible
   but potentially wrong names like `competitor_spend_display`.
 - **Don't skip the verification phase.** Training knowledge is often close but
-  not exact (e.g., `windgusts_10m_max` vs `wind_gusts_10m_max`). One wrong
-  parameter name wastes an engineer's afternoon.
+  not exact (e.g., ONS `EAFU` is a value series, remembered as a volume index).
+  One wrong series or parameter name wastes an engineer's afternoon.
 - **Don't list sources without field-level detail.** "ONS has retail data" is
   useless. "ONS series `EAFU` is retail sales of textiles, clothing and footwear,
   value, not seasonally adjusted, monthly, from the ONS website JSON address" is

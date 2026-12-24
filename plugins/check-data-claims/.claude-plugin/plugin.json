@@ -1,9 +1,9 @@
 {
-  "name": "external-data-scout",
+  "name": "check-data-claims",
   "description": "Check data-source claims (URLs, series IDs, field names) against the live source, and scout new sources.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": { "name": "Huiyan Wan" },
-  "repository": "https://github.com/wan-huiyan/external-data-scout",
+  "repository": "https://github.com/wan-huiyan/check-data-claims",
   "license": "MIT",
   "keywords": ["data-sources", "api-documentation", "data-dictionary", "enrichment", "fact-check"]
 }
