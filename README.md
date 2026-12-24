@@ -1,9 +1,9 @@
-# External Data Scout
+# External Data Scout: check data-source claims before you build on them
 
 [![license](https://img.shields.io/github/license/wan-huiyan/external-data-scout)](LICENSE) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code)
 
 AI invents convincing series IDs and API fields. This Claude Code skill checks each
-one against the live source before you build on it: **pass, fail or cannot check**,
+one against the live source: **pass, fail or cannot check**,
 with the live response saved to disk. For data scientists and analysts
 scoping outside data.
 
