@@ -39,9 +39,9 @@ institutions like ONS, FRED, BoE are stable. But training knowledge about
    provider's own catalog, not just check if the concept exists.
 
 3. **Training knowledge can mislabel series.** `GBRPRCNTO01IXOBSAM` was
-   labelled "PPI Non-Food" but is actually "Construction Production Volume".
-   The OECD code `PRCNTO01` means Production:Construction:Total. Always
-   check the actual title returned by the API, not just the series ID.
+   labelled "PPI Non-Food". Its OECD code `PRCNTO01` points to construction
+   production, but FRED did not answer when we checked on 2026-12-23, so the
+   title is unconfirmed. Always check the actual title returned by the API, not just the series ID.
 
 4. **Government data sources get discontinued.** The BoE CHAPS card spending
    series was active in training data but permanently discontinued April 2025.

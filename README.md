@@ -23,8 +23,8 @@ table was not saved, so only what the notes and this run show is listed.
 |---|---|---|
 | Notes: ONS `EAFU` is a clothing and footwear **volume** index | **FAIL.** `textiles, clothing & footwear (val nsa)`: it is value | The notes now say value |
 | Notes: ONS series `EAFP` had been listed, and does not exist | **FAIL** (the claim that it exists). 404 | Already dropped in April; now worded as "no such series at its retail sales address" |
-| Notes: FRED `GBRPRCNTO01IXOBSAM` had been labelled "PPI Non-Food" | **CANNOT CHECK.** FRED did not answer within the time limit | Nothing. Still unconfirmed |
-| Notes: that same ID is UK construction production | **CANNOT CHECK.** No answer | Nothing. Still unconfirmed |
+| Notes: FRED `GBRPRCNTO01IXOBSAM` had been labelled "PPI Non-Food" | **CANNOT CHECK.** FRED did not answer within the time limit | The notes now say the title is unconfirmed |
+| Notes: that same ID is UK construction production | **CANNOT CHECK.** No answer | The notes now say the title is unconfirmed |
 | Notes: the ONS Beta API was retired | **FAIL** (the claim that it serves `EAFU`). 404, `No API is defined` | Nothing to change |
 | Notes: the ONS website JSON address still works | **PASS.** `description.cdid` is `EAFU` | Nothing to change |
 | Notes: Nationwide's index moved from `/about/house-price-index` | **FAIL** (the old address). 404 | Nothing to change |
@@ -78,7 +78,8 @@ claude plugin install check-data-claims@wan-huiyan-external-data-scout
 ```
 
 The update rewrites your settings to the new name. In a test with Claude Code
-2.1.339, `claude plugin list` then showed neither name until the second command.
+2.1.339, `claude plugin list` then showed the old name as disabled until the
+second command, which installs and enables `check-data-claims`.
 If you copied the folder, delete the old one and copy again.
 
 ## Use
